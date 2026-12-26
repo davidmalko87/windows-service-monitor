@@ -11,6 +11,11 @@ jobs:
     name: Test — ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
 
+    # A step's own `shell:` accepts no expressions; GitHub rejects the whole file if it has one.
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -27,42 +32,43 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Install dependencies
-        shell: ${{ matrix.shell }}
         run: |
           Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
           Install-Module -Name Pester -Force -Scope CurrentUser -MinimumVersion 5.0 -SkipPublisherCheck
 
       - name: Run PSScriptAnalyzer
-        shell: ${{ matrix.shell }}
         run: |
-          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning
+          $results = Invoke-ScriptAnalyzer -Path . -Severity Error,Warning
           if ($results) {
             $results | Format-Table -AutoSize
-            Write-Error "PSScriptAnalyzer found $($results.Count) issue(s)."
+            Write-Error "PSScriptAnalyzer found $(@($results).Count) issue(s)."
             exit 1
           }
           Write-Host "PSScriptAnalyzer: no issues found."
 
       - name: Verify script syntax
-        shell: ${{ matrix.shell }}
         run: |
-          $errors = $null
-          $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            (Join-Path $env:GITHUB_WORKSPACE 'WindowsServiceMonitor.psm1'),
-            [ref]$null,
-            [ref]$errors
-          )
-          if ($errors) {
-            $errors | ForEach-Object { Write-Error $_.Message }
-            exit 1
+          $failed = $false
+          foreach ($file in 'WindowsServiceMonitor.psm1', 'WindowsServiceMonitor.psd1', 'Check-Services.ps1') {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $env:GITHUB_WORKSPACE $file),
+              [ref]$null,
+              [ref]$errors
+            )
+            foreach ($problem in $errors) {
+              Write-Host "${file}: $($problem.Message)"
+              $failed = $true
+            }
           }
+          if ($failed) { exit 1 }
           Write-Host "Syntax check passed."
 
       - name: Run Pester tests
-        shell: ${{ matrix.shell }}
+        if: runner.os == 'Windows'   # Get-Service does not exist elsewhere
         run: |
           $config = New-PesterConfiguration
           $config.Run.Path = './tests'

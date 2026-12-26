@@ -2,8 +2,8 @@
     # Unique identifier for this module
     GUID              = '9a2f4d8c-b6e1-4c37-a815-f2d9e7b3c042'
 
-    # Version of this module — this is the canonical version source for the project
-    ModuleVersion     = '1.2.0'
+    # Version of this module - this is the canonical version source for the project
+    ModuleVersion     = '1.3.0'
 
     # Module file containing exported functions
     RootModule        = 'WindowsServiceMonitor.psm1'
@@ -21,7 +21,7 @@
     Description       = 'Monitors Windows services and sends email alerts when automatic-startup services are found stopped.'
 
     # Minimum PowerShell version required
-    PowerShellVersion = '4.0'
+    PowerShellVersion = '5.1'
 
     # PSGallery metadata
     PrivateData       = @{

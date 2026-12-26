@@ -12,7 +12,8 @@
 ## Checklist
 
 - [ ] Tested locally on Windows with PowerShell 5.1 or later
-- [ ] `Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning` returns no issues
+- [ ] `Invoke-ScriptAnalyzer -Path . -Severity Error,Warning` returns no issues
+- [ ] `Invoke-Pester -Path ./tests` passes (Pester 5 or later)
 - [ ] `ModuleVersion` in `WindowsServiceMonitor.psd1` has been bumped
 - [ ] `CHANGELOG.md` has been updated with the new version and changes
 - [ ] README updated if behaviour, configuration, or usage changed
