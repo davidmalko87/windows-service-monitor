@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Fixed
+- **A failed alert went unnoticed.** If the mail server refused the message, the script ended with
+  exit code 0 and left no trace. It now writes the reason to `Check-Services.log` and exits with 1.
+- **Healthy computers sent an alert on every run**, because some automatic services end by themselves
+  when they have nothing to do. `Check-Services.ps1` now has a list of services that may be stopped.
+- Service names that are not in English arrived as question marks, and long names were cut off.
+- The CI workflow never ran, because GitHub rejected the file; the release workflow would have failed
+  on the backticks in this changelog, and the publish workflow would not have found the module.
+
+### Added
+- `-ExcludeService` for `Test-StoppedServices`, with wildcards, and `$ExcludeService` in `Check-Services.ps1`
+- `Test-StoppedServices` returns the stopped services
+- `Check-Services.log` with one line per run
+
+### Changed
+- Windows PowerShell 5.1 is the minimum. On 4.0 the property that holds the startup type can be
+  missing, and then the script never found anything.
+
 ## [1.2.0] - 2026-03-27
 
 ### Added
@@ -56,7 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sender, and recipient
 - Hostname included in alert subject and body for quick server identification
 
-[Unreleased]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/davidmalko87/windows-service-monitor/compare/v1.1.0...v1.1.1

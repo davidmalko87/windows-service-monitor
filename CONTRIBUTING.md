@@ -19,16 +19,21 @@ This project follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PA
 1. **`WindowsServiceMonitor.psd1`** — bump `ModuleVersion` to the new semver value.
 2. **`CHANGELOG.md`** — add a new `## [x.y.z] - YYYY-MM-DD` section documenting what changed.
 
+The headers of `WindowsServiceMonitor.psm1` and `Check-Services.ps1` show the version too; a test checks that all of them agree.
+
 Pull requests that change behaviour without updating both files will not be merged.
 
 ## Development Workflow
 
 1. Fork the repository and create a feature branch from `main`.
-2. Make your changes in `Check-Services.ps1` (and the manifest / changelog as above).
-3. Run **PSScriptAnalyzer** and fix all warnings before opening a PR:
+2. Make your changes: the logic is in `WindowsServiceMonitor.psm1`, `Check-Services.ps1` only runs it (manifest / changelog as above).
+3. Run **PSScriptAnalyzer** and the **Pester** tests before opening a PR (they need Pester 5 or later; Windows comes with 3.4):
    ```powershell
    Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
-   Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning
+   Invoke-ScriptAnalyzer -Path . -Severity Error,Warning
+
+   Install-Module Pester -Force -Scope CurrentUser -MinimumVersion 5.0 -SkipPublisherCheck
+   Invoke-Pester -Path ./tests
    ```
 4. Open a pull request using the provided PR template and fill in every section.
 
@@ -38,7 +43,8 @@ Pull requests that change behaviour without updating both files will not be merg
 - Use approved PowerShell verbs (`Get-`, `Set-`, `Test-`, `Invoke-`, etc.).
 - Use `$env:COMPUTERNAME` instead of the `hostname` command.
 - Prefer single-quoted strings unless variable expansion is required.
-- Keep the script self-contained — no external module dependencies.
+- Keep the tool self-contained — no external module dependencies.
+- Keep `.ps1`, `.psm1` and `.psd1` files plain ASCII; Windows PowerShell 5.1 misreads UTF-8 without a BOM.
 
 ## Reporting Issues
 

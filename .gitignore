@@ -1,0 +1,16 @@
+# Written by the tool and by the test run
+*.log
+coverage.xml
+testResults.xml
+out/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

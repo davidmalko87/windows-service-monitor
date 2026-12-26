@@ -31,7 +31,7 @@ body:
       label: Area Affected
       description: Which part of the project does this touch?
       options:
-        - Core logic (Check-Services.ps1)
+        - Core logic (WindowsServiceMonitor.psm1)
         - Email / alerting
         - Configuration
         - Documentation
